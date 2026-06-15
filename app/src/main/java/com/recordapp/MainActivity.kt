@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.recordapp.data.Recording
 import com.recordapp.data.RecordingsAdapter
 import com.recordapp.databinding.ActivityMainBinding
@@ -56,6 +57,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
+        binding.recyclerView.setHasFixedSize(true)
 
         binding.fabRecord.setOnClickListener {
             if (isRecording) {
@@ -76,6 +78,12 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         refreshList()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        timerHandler.removeCallbacksAndMessages(null)
+        pulseAnimator?.cancel()
     }
 
     private fun requestPermissionsAndStart() {
@@ -165,11 +173,6 @@ class MainActivity : AppCompatActivity() {
     private fun showRecordingBanner() {
         binding.recordingBanner.visibility = View.VISIBLE
         binding.recordingDot.alpha = 1f
-        binding.recordingDot.animate().alpha(0.2f).setDuration(600)
-            .withEndAction {
-                binding.recordingDot.animate().alpha(1f).setDuration(600)
-                    .withEndAction { /* loop handled by timer */ }
-            }
         timerHandler.post(object : Runnable {
             override fun run() {
                 if (!isRecording) return
@@ -178,7 +181,6 @@ class MainActivity : AppCompatActivity() {
                 val min = sec / 60
                 val s = sec % 60
                 binding.tvRecordingTimer.text = "%02d:%02d".format(min, s)
-                // blink dot
                 binding.recordingDot.animate().alpha(0.2f).setDuration(600)
                     .withEndAction {
                         binding.recordingDot.animate().alpha(1f).setDuration(600).start()
@@ -196,10 +198,10 @@ class MainActivity : AppCompatActivity() {
     private fun startPulseAnimation() {
         pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
             binding.fabRecord,
-            PropertyValuesHolder.ofFloat("scaleX", 1f, 1.15f),
-            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.15f)
+            PropertyValuesHolder.ofFloat("scaleX", 1f, 1.12f),
+            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.12f)
         ).apply {
-            duration = 600
+            duration = 800
             interpolator = AccelerateDecelerateInterpolator()
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
@@ -267,7 +269,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDeleteDialog(recording: Recording) {
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete)
             .setMessage(R.string.delete_confirm)
             .setPositiveButton(R.string.delete) { _, _ ->
@@ -276,7 +278,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.delete_confirm_toast, Toast.LENGTH_SHORT).show()
                 refreshList()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

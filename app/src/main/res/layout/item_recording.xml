@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_marginBottom="8dp"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/divider"
+    app:strokeColor="@color/outline_variant"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -20,18 +20,27 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+        <LinearLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:gravity="center"
             android:background="@drawable/ic_record"
             android:backgroundTint="@color/surface_variant"
-            android:padding="10dp" />
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_record"
+                android:alpha="0.6" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:orientation="vertical">
 
             <TextView
@@ -48,7 +57,7 @@
                 android:id="@+id/tvDateTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="4dp"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="12sp" />
 
@@ -57,10 +66,13 @@
         <TextView
             android:id="@+id/tvDuration"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="28dp"
             android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:background="@color/surface_variant"
             android:textColor="@color/on_surface_variant"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
     </LinearLayout>
 

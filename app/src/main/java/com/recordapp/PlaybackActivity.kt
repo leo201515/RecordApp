@@ -10,13 +10,14 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.recordapp.api.OpenCodeApi
 import com.recordapp.databinding.ActivityPlaybackBinding
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
@@ -75,11 +76,15 @@ class PlaybackActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        mediaPlayer?.release()
+        handler.removeCallbacksAndMessages(null)
+        mediaPlayer?.apply {
+            if (isPlaying) stop()
+            release()
+        }
         mediaPlayer = null
         speechRecognizer?.destroy()
         speechRecognizer = null
-        handler.removeCallbacksAndMessages(null)
+        binding.waveformView.stopAnimating()
     }
 
     private fun setupMediaPlayer() {
@@ -101,11 +106,13 @@ class PlaybackActivity : AppCompatActivity() {
         val mp = mediaPlayer ?: return
         if (isPlaying) {
             mp.pause()
-            binding.btnPlayPause.text = "Play"
+            binding.btnPlayPause.text = getString(R.string.play)
+            binding.btnPlayPause.icon = getDrawable(R.drawable.ic_play)
             binding.waveformView.showStatic(getProgressFraction())
         } else {
             mp.start()
-            binding.btnPlayPause.text = "Pause"
+            binding.btnPlayPause.text = getString(R.string.pause)
+            binding.btnPlayPause.icon = null
             binding.waveformView.startAnimating()
             updateSeekBar()
         }
@@ -125,7 +132,8 @@ class PlaybackActivity : AppCompatActivity() {
                     handler.postDelayed(this, 200)
                 } else {
                     isPlaying = false
-                    binding.btnPlayPause.text = "Play"
+                    binding.btnPlayPause.text = getString(R.string.play)
+                    binding.btnPlayPause.icon = getDrawable(R.drawable.ic_play)
                     binding.waveformView.showStatic(1f)
                     binding.seekBar.progress = 1000
                     binding.tvCurrentTime.text = binding.tvTotalTime.text
@@ -205,18 +213,20 @@ class PlaybackActivity : AppCompatActivity() {
         binding.progressBar.visibility = android.view.View.VISIBLE
         binding.btnEnhanceAI.isEnabled = false
 
-        CoroutineScope(Dispatchers.Main).launch {
+        lifecycleScope.launch {
             try {
-                val result = OpenCodeApi.sendPrompt(
-                    apiKey,
-                    "Clean up and format this transcript. Fix speech recognition errors based on context. Return only the cleaned transcript:\n\n$currentTranscript"
-                )
+                val result = withContext(Dispatchers.IO) {
+                    OpenCodeApi.sendPrompt(
+                        apiKey,
+                        "Clean up and format this transcript. Fix speech recognition errors based on context. Return only the cleaned transcript:\n\n$currentTranscript"
+                    )
+                }
                 currentTranscript = result
                 binding.tvTranscript.text = result
                 saveTranscript(result)
-                Toast.makeText(this@PlaybackActivity, "Enhanced with Deep Seek v4 Flash", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@PlaybackActivity, R.string.ai_enhanced, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this@PlaybackActivity, "AI enhancement failed: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@PlaybackActivity, getString(R.string.enhance_failed, e.message), Toast.LENGTH_LONG).show()
             } finally {
                 binding.progressBar.visibility = android.view.View.GONE
                 binding.btnEnhanceAI.isEnabled = true
@@ -240,18 +250,20 @@ class PlaybackActivity : AppCompatActivity() {
         binding.progressBar.visibility = android.view.View.VISIBLE
         binding.btnSummariseAI.isEnabled = false
 
-        CoroutineScope(Dispatchers.Main).launch {
+        lifecycleScope.launch {
             try {
-                val result = OpenCodeApi.sendPrompt(
-                    apiKey,
-                    "Summarise this transcript concisely. Capture the key points in a few bullet points or short paragraphs. Return only the summary:\n\n$currentTranscript"
-                )
+                val result = withContext(Dispatchers.IO) {
+                    OpenCodeApi.sendPrompt(
+                        apiKey,
+                        "Summarise this transcript concisely. Capture the key points in a few bullet points or short paragraphs. Return only the summary:\n\n$currentTranscript"
+                    )
+                }
                 currentTranscript = result
                 binding.tvTranscript.text = result
                 saveTranscript(result)
-                Toast.makeText(this@PlaybackActivity, "Summarised with Deep Seek v4 Flash", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@PlaybackActivity, R.string.ai_summarised, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this@PlaybackActivity, "AI summarisation failed: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@PlaybackActivity, getString(R.string.summary_failed, e.message), Toast.LENGTH_LONG).show()
             } finally {
                 binding.progressBar.visibility = android.view.View.GONE
                 binding.btnSummariseAI.isEnabled = true
@@ -260,18 +272,22 @@ class PlaybackActivity : AppCompatActivity() {
     }
 
     private fun showDeleteDialog() {
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete)
             .setMessage(R.string.delete_confirm)
             .setPositiveButton(R.string.delete) { _, _ ->
-                mediaPlayer?.release()
+                mediaPlayer?.apply {
+                    if (isPlaying) stop()
+                    release()
+                }
                 mediaPlayer = null
+                handler.removeCallbacksAndMessages(null)
                 File(filePath).delete()
                 File(filePath.replace(".m4a", ".txt")).delete()
                 Toast.makeText(this, R.string.delete_confirm_toast, Toast.LENGTH_SHORT).show()
                 finish()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

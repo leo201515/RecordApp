@@ -41,6 +41,7 @@ class RecordingService : Service() {
             }
             ACTION_STOP -> {
                 stopRecording()
+                stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
         }

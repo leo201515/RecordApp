@@ -9,43 +9,50 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.random.Random
 
 class WaveformView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val barCount = 36
+    private val barCount = 32
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val barRects = Array(barCount) { RectF() }
     private val barHeights = FloatArray(barCount) { 0f }
-    private val staticHeights = FloatArray(barCount)
+    private val baseHeights = FloatArray(barCount)
     private var animator: ValueAnimator? = null
     private var isAnimating = false
     private var isStatic = false
+    private var animTime = 0f
     var progress: Float = 0f
 
     init {
         val rng = Random(hashCode().toLong())
         for (i in 0 until barCount) {
-            staticHeights[i] = 0.15f + rng.nextFloat() * 0.85f
+            baseHeights[i] = 0.15f + rng.nextFloat() * 0.6f
+            barHeights[i] = baseHeights[i]
         }
     }
 
     fun startAnimating() {
         isAnimating = true
         isStatic = false
+        animTime = 0f
         animator?.cancel()
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
-            duration = 400
+            duration = 600
             addUpdateListener {
+                animTime += 0.08f
                 for (i in 0 until barCount) {
-                    val target = 0.1f + Random.nextFloat() * 0.9f
-                    barHeights[i] = barHeights[i] * 0.6f + target * 0.4f
+                    val phase = i.toFloat() / barCount * 4f
+                    val wave = (sin(animTime + phase).toFloat() + 1f) * 0.3f + 0.2f
+                    barHeights[i] = baseHeights[i] * wave
                 }
                 invalidate()
             }
@@ -57,7 +64,7 @@ class WaveformView @JvmOverloads constructor(
         isAnimating = false
         isStatic = false
         animator?.cancel()
-        for (i in 0 until barCount) barHeights[i] = 0f
+        for (i in 0 until barCount) barHeights[i] = baseHeights[i]
         invalidate()
     }
 
@@ -73,7 +80,7 @@ class WaveformView @JvmOverloads constructor(
         super.onDraw(canvas)
         val w = width.toFloat() - paddingLeft - paddingRight
         val h = height.toFloat() - paddingTop - paddingBottom
-        val gap = dp(3f)
+        val gap = dp(2.5f)
         val barW = (w - gap * (barCount - 1)) / barCount
         val centerY = paddingTop + h / 2f
         val maxH = h * 0.85f
@@ -82,7 +89,7 @@ class WaveformView @JvmOverloads constructor(
             val x = paddingLeft + i * (barW + gap)
             val barH: Float = when {
                 isAnimating -> barHeights[i] * maxH
-                isStatic -> staticHeights[i] * maxH
+                isStatic -> baseHeights[i] * maxH
                 else -> 0f
             }
             if (barH < 0.5f) continue
@@ -90,11 +97,11 @@ class WaveformView @JvmOverloads constructor(
             paint.color = when {
                 isStatic -> {
                     val barPos = i.toFloat() / barCount
-                    if (barPos <= progress) Color.parseColor("#FF6C63FF")
-                    else Color.parseColor("#306C63FF")
+                    if (barPos <= progress) Color.parseColor("#FF7C4DFF")
+                    else Color.parseColor("#307C4DFF")
                 }
-                isAnimating -> Color.parseColor("#FF6C63FF")
-                else -> Color.parseColor("#306C63FF")
+                isAnimating -> Color.parseColor("#FF7C4DFF")
+                else -> Color.parseColor("#307C4DFF")
             }
 
             val r = barRects[i]

@@ -8,7 +8,7 @@
     <string name="api_key_hint">Enter your DeepSeek API key</string>
     <string name="save">Save</string>
     <string name="no_recordings">No recordings yet</string>
-    <string name="no_recordings_desc">Tap the red button below to start recording</string>
+    <string name="no_recordings_desc">Tap the button below to start recording</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="transcribe">Transcribe</string>
@@ -31,4 +31,13 @@
     <string name="error_loading_audio">Error loading audio</string>
     <string name="no_speech_detected">No speech detected. Play the recording near the microphone.</string>
     <string name="transcribe_first">Please transcribe first</string>
+    <string name="cancel">Cancel</string>
+    <string name="model_info">Model: deepseek-v4-flash</string>
+    <string name="model_fixed">fixed</string>
+    <string name="ai_enhanced">Enhanced with DeepSeek AI</string>
+    <string name="ai_summarised">Summarised with DeepSeek AI</string>
+    <string name="enhance_failed">AI enhancement failed: %s</string>
+    <string name="summary_failed">AI summarisation failed: %s</string>
+    <string name="powered_by">Powered by DeepSeek AI</string>
+    <string name="recording_list">Recording list</string>
 </resources>

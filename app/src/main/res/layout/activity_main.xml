@@ -28,18 +28,18 @@
     <LinearLayout
         android:id="@+id/recordingBanner"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="64dp"
         android:layout_marginTop="?attr/actionBarSize"
         android:background="@color/surface_variant"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="20dp"
         android:visibility="gone">
 
         <View
             android:id="@+id/recordingDot"
-            android:layout_width="10dp"
-            android:layout_height="10dp"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
             android:background="@drawable/ic_record"
             android:backgroundTint="@color/recording_red" />
 
@@ -48,17 +48,18 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:text="00:00"
             android:textColor="@color/on_background"
-            android:textSize="18sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="end"
             android:text="@string/recording"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="@color/recording_red"
             android:textSize="14sp" />
 
     </LinearLayout>
@@ -69,8 +70,8 @@
         android:layout_height="match_parent"
         android:layout_marginTop="?attr/actionBarSize"
         android:clipToPadding="false"
-        android:padding="8dp"
-        android:paddingBottom="88dp" />
+        android:padding="12dp"
+        android:paddingBottom="100dp" />
 
     <LinearLayout
         android:id="@+id/emptyView"
@@ -79,29 +80,34 @@
         android:layout_gravity="center"
         android:gravity="center"
         android:orientation="vertical"
+        android:padding="40dp"
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:src="@drawable/ic_info"
-            android:alpha="0.5" />
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:src="@drawable/ic_record"
+            android:alpha="0.3"
+            android:background="@drawable/ic_record"
+            android:backgroundTint="@color/surface_variant"
+            android:padding="18dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="24dp"
             android:text="@string/no_recordings"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="16sp" />
+            android:textColor="@color/on_surface"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:text="@string/no_recordings_desc"
             android:textColor="@color/on_surface_variant"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 
@@ -110,12 +116,15 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
+        android:layout_margin="24dp"
         android:src="@drawable/ic_record"
+        android:contentDescription="@string/start_recording"
         app:backgroundTint="@color/recording_red"
         app:fabSize="normal"
         app:tint="@color/on_primary"
-        app:elevation="6dp"
-        app:pressedTranslationZ="12dp" />
+        app:elevation="8dp"
+        app:pressedTranslationZ="16dp"
+        app:borderWidth="0dp"
+        app:maxImageSize="28dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
